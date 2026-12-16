@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace - Sambot</title>
+<style>
+body{font-family:Arial;background:#f4f4f5;margin:0;padding:15px}
+h1{font-size:22px} p{color:#666}
+.add{display:flex;gap:8px;margin:15px 0}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #ddd}
+button{padding:12px 16px;border:0;border-radius:10px;background:#000;color:#fff;font-weight:bold}
+.board{display:grid;grid-template-columns:1fr;gap:12px}
+.col{background:#fff;border-radius:14px;padding:12px;min-height:120px}
+.col h3{margin:0 0 10px}
+.card{background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.card span{cursor:pointer;color:red;font-weight:bold}
+select{width:100%;padding:8px;margin-top:6px;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>🚀 Workspace - Sambot</h1>
+<p>Your projects in one place. Add a task, move it To Do → Done.</p>
+
+<div class="add">
+<input id="taskInput" placeholder="Type new task... e.g. Design homepage">
+<button onclick="addTask()">+ Add</button>
+</div>
+
+<div class="board">
+<div class="col"><h3>📝 To Do</h3><div id="todo"></div></div>
+<div class="col"><h3>⚡ In Progress</h3><div id="progress"></div></div>
+<div class="col"><h3>✅ Done</h3><div id="done"></div></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+function save(){ localStorage.setItem('tasks', JSON.stringify(tasks)); render(); }
+function addTask(){
+  let v = document.getElementById('taskInput').value.trim();
+  if(!v) return;
+  tasks.push({text:v, status:'todo'});
+  document.getElementById('taskInput').value='';
+  save();
+}
+function render(){
+  let cols = {todo:'', progress:'', done:''};
+  tasks.forEach((t,i)=>{
+    cols[t.status] += `<div class="card">${t.text} <span onclick="delTask(${i})">×</span>
+    <select onchange="moveTask(${i},this.value)">
+    <option value="todo" ${t.status=='todo'?'selected':''}>To Do</option>
+    <option value="progress" ${t.status=='progress'?'selected':''}>In Progress</option>
+    <option value="done" ${t.status=='done'?'selected':''}>Done</option>
+    </select></div>`;
+  });
+  document.getElementById('todo').innerHTML = cols.todo || '<p>No tasks</p>';
+  document.getElementById('progress').innerHTML = cols.progress || '<p>No tasks</p>';
+  document.getElementById('done').innerHTML = cols.done || '<p>No tasks</p>';
+}
+function delTask(i){ tasks.splice(i,1); save(); }
+function moveTask(i,s){ tasks[i].status=s; save(); }
+render();
+</script>
+</body>
+</html>
